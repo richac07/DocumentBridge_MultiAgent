@@ -1,4 +1,4 @@
-## Project: Retrieval with Query Analysis (Agentic RAG)
+## Project: DocumentBridge_MultiAgent (Agentic RAG)
 
 This Python application implements an Intelligent Agent that uses query analysis to dynamically select between multiple retrieval sources. It combines local document processing with real-time web data ingestion to provide accurate, context-aware answers.
 
