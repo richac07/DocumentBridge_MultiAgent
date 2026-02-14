@@ -31,17 +31,64 @@ This Python application implements an Intelligent Agent that uses query analysis
 
 ---
 
-## 🔄 Data Flow
+## 📊 System Architecture & Data Flow
+
+### **High-Level Data Flow**
+
+```mermaid
+graph TD
+    User([User Query]) --> Agent{Intelligent Agent}
+    Agent -->|Query Analysis| ToolSelection{Tool Selection}
+    
+    subgraph "Retrieval Sources"
+        ToolSelection -->|Vector Search| MongoDB[(MongoDB Atlas)]
+        ToolSelection -->|Web Search| Crawler[Web Search Chain]
+        Crawler -->|Scraping| WebDoc[External Web Docs]
+        WebDoc -->|Indexing| Chroma[(ChromaDB)]
+    end
+
+    MongoDB -->|Context| Agent
+    Chroma -->|Context| Agent
+    
+    Agent -->|Final Synthesis| Response([User Answer])
+```
+
+### **Agent-Tool Interaction Sequence**
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant A as Agent (LLM)
+    participant V as Vector Search Tool
+    participant W as Web Search Tool
+
+    U->>A: Natural Language Query
+    Note over A: Analyzes Intent
+    alt Requires Internal Knowledge
+        A->>V: Search internal docs
+        V-->>A: Contextual Results
+    else Requires External/Recent Knowledge
+        A->>W: Scrape Web Documentation
+        W-->>A: Contextual Results
+    end
+    Note over A: Synthesizes Answer
+    A->>U: Final Response
+```
+
+---
+
+## 🔄 Detailed Process
 
 1. **User Request**: The user submits a natural language question via the agent.
 2. **Analysis**: The LLM Agent processes the query and decides which tool to invoke:
     - `vector_search_query`: For internal, pre-indexed PDF documentation.
     - `web_search`: For supplementary or updated web-based documentation.
 3. **Retrieval Phase**:
-    - **Internal**: Feteches relevant document chunks from the MongoDB cluster.
+    - **Internal**: Fetches relevant document chunks from the MongoDB cluster.
     - **Web**: Scrapes the target URL, splits text into chunks, indexes them in ChromaDB, and performs a similarity search.
 4. **Synthesis**: The retrieved context is passed back to the LLM.
 5. **Final Response**: The Agent synthesizes the information from all sources to provide a comprehensive answer.
+
 
 ---
 
